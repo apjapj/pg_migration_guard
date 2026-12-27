@@ -1,0 +1,6 @@
+id=lock-tree-format
+class=family
+found=2026-12-27 family run (pg_lock_tree 1.6.0 installed beside pg_migration_guard)
+fixed=0.1.0
+test=test/29_sibling_measured.sql
+detail=The sibling query's inner format() carried unescaped %s, so EXECUTE format() raised "too few arguments for format()" and every call with pg_lock_tree installed reported "not established". The patch puts the unescaped placeholders back; the measured-sibling test must fail.

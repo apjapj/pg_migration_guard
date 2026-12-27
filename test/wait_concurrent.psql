@@ -1,0 +1,33 @@
+-- Test-only psql loop. Each statement is top-level, so CREATE INDEX CONCURRENTLY does not wait on
+-- the checking transaction. Recursion stops when the build is idle and the index condition is met.
+SELECT (:wait_count + 1) AS wait_count \gset
+SELECT (
+    NOT EXISTS (
+        SELECT 1 FROM pg_stat_activity
+         WHERE application_name = :'wait_app' AND state = 'active'
+    )
+    AND CASE WHEN :wait_want = 1
+             THEN EXISTS (SELECT 1 FROM pg_index
+                            WHERE indexrelid = to_regclass(:'wait_idx') AND indisvalid)
+             ELSE NOT EXISTS (SELECT 1 FROM pg_index
+                                WHERE indexrelid = to_regclass(:'wait_idx'))
+        END
+)::integer AS ready \gset
+\if :ready
+    SELECT * FROM dblink_get_result(:'wait_conn') AS t(status text) \gset
+\else
+    SELECT (:wait_count >= 300)::integer AS expired \gset
+    \if :expired
+        \echo 'concurrent build timeout: connection still busy or index not ready'
+        SELECT dblink_is_busy(:'wait_conn') AS busy \gset
+        \echo 'dblink_is_busy =' :busy
+        SELECT pid, application_name, state, wait_event_type, wait_event, query
+          FROM pg_stat_activity
+         WHERE application_name = :'wait_app';
+        SELECT * FROM pg_stat_progress_create_index;
+        \quit 3
+    \else
+        \! sleep 0.2
+        \ir wait_concurrent.psql
+    \endif
+\endif

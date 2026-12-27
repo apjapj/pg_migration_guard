@@ -1,0 +1,6 @@
+id=foreign-key-parent
+class=audit
+found=2026-11-07 audit fix
+fixed=0.1.0
+test=test/26_audit_fixes.sql
+detail=Regression for the 2026-11-07 audit fixes: the patch reverses one fix and the named test must fail.

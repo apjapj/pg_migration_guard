@@ -1,0 +1,11 @@
+--- a/pg_migration_guard--0.1.0.sql
++++ b/pg_migration_guard--0.1.0.sql
+@@ -946,7 +946,7 @@
+ 
+     -- A single statement with several top-level ALTER TABLE actions is not classified. Refusing
+     -- it is safer than reading only the first action and missing a stronger lock or rewrite later.
+-    IF v ~* '^ALTER[[:space:]]+TABLE[[:space:]].*,[[:space:]]*(ADD|DROP|ALTER|RENAME|SET|VALIDATE|ATTACH|DETACH)[[:space:]]' THEN
++    IF false AND v ~* '^ALTER[[:space:]]+TABLE[[:space:]].*,[[:space:]]*(ADD|DROP|ALTER|RENAME|SET|VALIDATE|ATTACH|DETACH)[[:space:]]' THEN
+         RETURN QUERY
+         SELECT NULL::integer, NULL::text, 'not recognised'::text, NULL::text,
+                NULL::boolean, NULL::boolean, NULL::text, NULL::text, NULL::text,

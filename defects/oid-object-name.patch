@@ -1,0 +1,13 @@
+--- a/pg_migration_guard--0.1.0.sql
++++ b/pg_migration_guard--0.1.0.sql
+@@ -1589,8 +1589,8 @@
+            -- regclass::text, not oid::text: an oid string is not resolvable by to_regclass()
+            -- on PostgreSQL 14 and 15, which made the conflict reader see a missing target.
+            CASE WHEN type_oid IS NOT NULL THEN type_oid::regtype::text
+-                WHEN index_oid IS NULL THEN rel::regclass::text
+-                ELSE index_oid::regclass::text END,
++                WHEN index_oid IS NULL THEN rel::text
++                ELSE index_oid::text END,
+            form_name,
+            reviewed.lock_mode,
+            reviewed.blocks_reads,

@@ -1,0 +1,11 @@
+--- a/pg_migration_guard--0.1.0.sql
++++ b/pg_migration_guard--0.1.0.sql
+@@ -421,7 +421,7 @@
+                 SELECT * FROM %I.lock_tree_root_holds()
+             )
+             SELECT 'measured'::text,
+-                   format('pg_lock_tree %%s in schema %%s', %L, %L),
++                   format('pg_lock_tree %s in schema %s', %L, %L),
+                    r.root_pid, r.root_object, r.state, r.application_name,
+                    r.xact_age, r.state_age, r.blocked_sessions, r.max_depth,
+                    r.longest_wait, r.query,

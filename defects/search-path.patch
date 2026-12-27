@@ -1,0 +1,10 @@
+--- a/pg_migration_guard--0.1.0.sql
++++ b/pg_migration_guard--0.1.0.sql
+@@ -876,7 +876,6 @@
+ )
+ LANGUAGE plpgsql
+ STABLE
+-SET search_path = @extschema@, pg_catalog, pg_temp
+ AS $fn$
+ DECLARE
+     v             text;

@@ -1,0 +1,11 @@
+--- a/pg_migration_guard--0.1.0.sql
++++ b/pg_migration_guard--0.1.0.sql
+@@ -1588,7 +1588,7 @@
+                        'the referenced table in the FOREIGN KEY is not recognised';
+                 RETURN;
+             END IF;
+-            secondary_rel := to_regclass(ref_match[1]);
++            secondary_rel := NULL;
+             IF secondary_rel IS NULL THEN
+                 RETURN QUERY
+                 SELECT NULL::integer, ref_match[1], 'not recognised'::text, NULL::text,
