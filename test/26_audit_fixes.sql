@@ -35,12 +35,13 @@ SELECT is(
                        AND d.refclassid = 'pg_extension'::regclass
        JOIN pg_extension e ON e.oid = d.refobjid
       WHERE e.extname = 'pg_migration_guard'
+        AND p.prosqlbody IS NULL
         AND NOT EXISTS (
           SELECT 1 FROM unnest(coalesce(p.proconfig, ARRAY[]::text[])) c
            WHERE c LIKE 'search_path=%'
         )),
     0::bigint,
-    'every extension function pins search_path'
+    'every extension function pins search_path or has a SQL-standard body'
 );
 
 SET search_path = mg_audit_evil, pg_catalog, public;

@@ -1,0 +1,6 @@
+id=dependents-column-whole-table
+class=logic
+found=2026-12-28 migration_guard_dependents() design check against PostgreSQL's DROP rule
+fixed=0.2.0
+test=test/30_dependents.sql
+detail=A DROP COLUMN or ALTER COLUMN TYPE affects only what depends on that column. The patch also follows dependencies on the whole table, so a trigger's or policy's table-level dependency makes it look like a dependent of every column; the per-column lists must fail.

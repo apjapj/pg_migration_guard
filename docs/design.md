@@ -20,7 +20,7 @@ PostgreSQL 14 and later, no restart, no `shared_preload_libraries`.
 
 | Step | What it does |
 |---|---|
-| **Diagnose** | `migration_guard(statement)` returns one row per recognised action: object, form, lock, whether it blocks reads or writes, rewrite, scan, size estimate, blocking sessions, a blocker count, and a boolean `would_wait` a pipeline can fail on. `migration_guard_conflicts(statement)` names each live holder and waiter, with the `pg_lock_tree` root fields when that sibling is 1.3.0 or later. `migration_guard_advice(statement)` adds the queue-effect note and the per-major standby note. `migration_guard_text()` renders the same, strongest lock first. |
+| **Diagnose** | `migration_guard(statement)` returns one row per recognised action: object, form, lock, whether it blocks reads or writes, rewrite, scan, size estimate, blocking sessions, a blocker count, and a boolean `would_wait` a pipeline can fail on. `migration_guard_conflicts(statement)` names each live holder and waiter, with the `pg_lock_tree` root fields when that sibling is 1.3.0 or later. `migration_guard_advice(statement)` adds the queue-effect note and the per-major standby note. `migration_guard_text()` renders the same, strongest lock first. `migration_guard_dependents(statement)` (0.2.0) lists what else a `DROP TABLE`, `DROP COLUMN`, `DROP INDEX` or `ALTER COLUMN TYPE` hits, from `pg_depend`: each dependent object with its depth and whether it blocks the statement, goes with it silently, goes only with CASCADE, or is rebuilt. |
 | **Act** | `migration_guard_command(statement)` returns the safer statement or staged sequence and its cost: a longer concurrent build, a validation scan, extra disk, a second lock, or no single safer form. It prints; it never runs a statement. |
 
 `would_wait` and the blocker count come from `pg_locks`; sessions are named where `pg_stat_activity` is
@@ -75,7 +75,9 @@ output-text cautions are in [docs/coverage-2026-12-16.md](coverage-2026-12-16.md
 The statement is **data only**: never executed, never concatenated into dynamic SQL, never given to
 `EXECUTE`. The target is resolved with `to_regclass()`. It reads `pg_class` and `pg_namespace` for the
 object and size estimate; `pg_locks` and `pg_stat_activity` for live holders and waiters; and the
-extension's forms table. If `pg_lock_tree` is installed and the caller has access it may use its
+extension's forms table. The dependents reader also reads `pg_depend`, `pg_rewrite`, `pg_attrdef`,
+`pg_attribute`, `pg_constraint`, `pg_index`, `pg_trigger`, `pg_policy` and `pg_statistic_ext`, all
+readable by any role. If `pg_lock_tree` is installed and the caller has access it may use its
 ranking, but it has no dependency on it. The statement input is not stored; v0.1 keeps no review history.
 
 **Not established, and said so:**
@@ -100,6 +102,10 @@ ranking, but it has no dependency on it. The statement input is not stored; v0.1
 - **The `lock_timeout` value and retry policy.** The command prints a fixed starting wrapper and says it
   is policy, not a measurement.
 - **A major without a proof.** The form is not recognised there.
+- **Dependents that `pg_depend` does not record.** A function whose body is a string (PL/pgSQL, or SQL
+  without `BEGIN ATOMIC`) records no dependency on what it reads, so the dependents reader cannot list
+  it; it breaks only when it next runs. Objects in other databases and the application's own queries
+  are invisible too. Each of these is a stated blind spot, tested as one in `test/30_dependents.sql`.
 
 ## Grants
 
@@ -130,18 +136,28 @@ that understates the lock or rewrite can cause the outage it was meant to preven
 major range and evidence pointer, is absent until proved, and the classifier says not recognised rather
 than extrapolating. The tool never says "safe".
 
-## Deferred to v0.2: Detect and Review
+## v0.2: what else a statement breaks
 
-Detect and Review are **not in v0.1**, as the 21 October draft originally proposed. A pre-flight review
-is a one-shot call by a pipeline that already has the answer, including the blocker list. A sampler,
+0.2.0 adds the dependents reader, the most-asked migration question after locks. For a DROP its
+verdicts follow PostgreSQL's own rule: an object with an automatic or internal dependency on what is
+dropped goes silently; an object with only normal dependencies makes the DROP fail unless CASCADE is
+given. A view's `_RETURN` rule is shown as the view, and a generated column's default as the column.
+For ALTER COLUMN TYPE the verdict is per kind of dependent. Every verdict is measured: the test runs
+each statement in a rolled-back subtransaction on every major and compares PostgreSQL's refusal or
+dropped set with the rows. It adds no table and changes no existing function.
+
+## Deferred: Detect and Review
+
+Detect and Review are **not in v0.1 or v0.2**, although the 21 October draft proposed them. A
+pre-flight review is a one-shot call by a pipeline that already has the answer, including the blocker list. A sampler,
 history, pruner, two notifiers and alert state are more code than the forms table and prove no lock
 level. A record of every reviewed production migration is an audit trail of schema changes and needs
 its own privacy decision. A DDL already waiting belongs to `pg_lock_tree`.
 
-v0.2 may add `migration_guard_notify()`, `migration_guard_notify_resolved()`,
+A later version may add `migration_guard_notify()`, `migration_guard_notify_resolved()`,
 `migration_guard_sample()`, `migration_guard_history` and `migration_guard_prune()`, with the family
-payload, subject and grants designed then. v0.1 keeps `would_wait` and the blocker count so a pipeline
-can fail on it now.
+payload, subject and grants designed then; the family plan of 2026-12-28 does not recommend it yet.
+`would_wait` and the blocker count already let a pipeline fail on a waiting statement.
 
 ## Stages
 
@@ -158,7 +174,12 @@ can fail on it now.
 
 **v0.2**
 
-5. Detect and Review, after v0.1 is released and the history privacy decision is made.
+5. What else a statement breaks: `migration_guard_dependents()`, its measured test on every major,
+   recorded defects, the update script and the upgrade check in CI.
+
+**Later**
+
+6. Detect and Review, only after the history privacy decision is made.
 
 ## Out of scope
 

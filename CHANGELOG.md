@@ -1,6 +1,61 @@
 # pg_migration_guard changes
 
-## 0.1.0 - unreleased
+## 0.2.0 - 2026-12-29
+
+- Security fix: in 0.1.0 every function listed the extension's schema ahead of `pg_catalog` in its
+  `search_path`. Where ordinary roles can create objects in that schema (`public` before
+  PostgreSQL 15, or any schema with such a grant), a function, operator or view created there
+  under a catalog name could run inside a reader with the caller's rights, including a
+  superuser's. Every function body now runs with `search_path = pg_catalog, pg_temp`; the
+  one-argument readers have no `SET` clause but a SQL-standard body, so nothing in them is looked
+  up at run time. `ALTER EXTENSION pg_migration_guard UPDATE` replaces every 0.1.0 function, so
+  existing installs are fixed by the update. `test/31_search_path_plants.sql` plants functions,
+  operators, views and types as an ordinary role, in the extension's schema and in a schema the
+  caller lists first, and checks that none runs; recorded defect `search-path-schema-first`.
+  Upgrade from 0.1.0 is recommended.
+- Fix: the statement's unqualified table, index and type names were resolved in the extension's
+  schema, not with the caller's `search_path` (0.1.0 did the same). With the same table name in two
+  schemas of the caller's path, a reader could describe the wrong table: the dependents reader
+  answered `none found` for a DROP COLUMN that PostgreSQL then refused because of a view. Names
+  now resolve, and are rendered back, as the statement itself would be. Each reader has a
+  two-argument form, `migration_guard(statement, search_path)` and so on, which the one-argument
+  reader calls with the caller's path, and which a pipeline can call with an explicit path. A role
+  needs `EXECUTE` on both forms (`INSTALL.md`). **After `ALTER EXTENSION pg_migration_guard UPDATE`,
+  run the `GRANT` that the update prints as a WARNING for each role that could run the 0.1.0
+  readers; until then those roles are refused.** The update does not grant it itself, because a
+  grant made inside an extension script is left out by `pg_dump` and lost on restore. Recorded
+  defect `names-extension-path`.
+- What else a statement breaks: `migration_guard_dependents(statement)` lists, for `DROP TABLE`,
+  `DROP COLUMN`, `DROP INDEX` and `ALTER COLUMN TYPE`, the objects that depend on what the statement
+  removes or changes, read from `pg_depend`: views and materialized views, functions with a
+  SQL-standard body, functions taking the table's row type, constraints (foreign keys from other
+  tables included), indexes, triggers, policies, generated columns, owned sequences, partitions,
+  inheritance children, statistics objects, publications, domains over the row type and columns
+  that store it. Each row has a depth (a view on a view
+  is depth 2), what it depends on, and an effect: `blocks`, `dropped with it` (silently, without
+  CASCADE), `dropped by CASCADE` or, for ALTER COLUMN TYPE, `rebuilt`. DROP follows PostgreSQL's
+  normal/automatic dependency rule; ALTER COLUMN TYPE verdicts are per kind of dependent (views,
+  rules, SQL-body functions, triggers, policies, publication row filters and generated columns
+  refuse the change, as does any table column storing the table's row type directly, as an array or
+  through a domain; indexes, constraints, defaults and statistics objects are re-created). An index
+  that belongs to a constraint is reported as blocked even with CASCADE, and DROP TABLE naming a view
+  as failing. Nothing found gives one `none found` row; other forms return one `not checked` row. Blind spot, stated in the function and the README: a function whose body is a
+  string (PL/pgSQL, or SQL without BEGIN ATOMIC) records no dependency and is not listed.
+- `test/30_dependents.sql` runs each statement for real inside a rolled-back subtransaction and
+  compares PostgreSQL's refusal or dropped set with the function's rows, on PostgreSQL 14 to 19.0.
+  It recorded one difference between majors: on PostgreSQL 14 a generated column is dropped
+  silently with the column it reads, from 15 on the DROP is refused; the function reads that from
+  `pg_depend`, not from a version check.
+- No table or form changes: `ALTER EXTENSION pg_migration_guard UPDATE` adds the dependents reader
+  and the two-argument readers, and replaces the others with the two fixes above. `scripts/check-upgrade.sh` proves 0.1.0 plus the update and a fresh 0.2.0 have
+  identical members, definitions, ACLs and comments; it and `scripts/check-uninstall.sh` now run in
+  CI. The standby probe calls the new reader.
+- Six new recorded defects (`dependents-auto-blocks`, `dependents-view-rebuilt`,
+  `dependents-column-whole-table`, `dependents-row-type-column`, `search-path-schema-first`,
+  `names-extension-path`); the existing defects now patch the 0.2.0 script. The template
+  re-sync brings the defect runner that counts a test which stops on an ERROR as caught.
+
+## 0.1.0 - 2026-12-27
 
 The first public release.
 

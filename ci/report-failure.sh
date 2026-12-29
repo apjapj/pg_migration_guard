@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# vendored from the extension template at b18e3e924e33; do not edit here.
+# vendored from the extension template at f8692d148fee; do not edit here.
 # Edit the template and re-run its sync.sh for this repository.
 # template-sha256: 01079ae615d5e63ce8f03ff5b7563318061898c39d7d9bf989c9a55646c387ac
 # report-failure.sh: post one short commit status when CI fails, if the job token allows it.

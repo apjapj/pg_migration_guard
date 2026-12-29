@@ -1,0 +1,11 @@
+--- a/pg_migration_guard--0.2.0.sql
++++ b/pg_migration_guard--0.2.0.sql
+@@ -3160,7 +3160,7 @@
+                'ALTER COLUMN TYPE fails: this column stores the table''s row type, and PostgreSQL refuses any column type change while it exists'::text
+           FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
+          WHERE a.atttypid IN (SELECT ty.t FROM ty)
+-           AND a.attnum > 0 AND NOT a.attisdropped AND c.relkind IN ('r', 'p', 'm')
++           AND a.attnum > 0 AND NOT a.attisdropped AND c.relkind IN ('r', 'p', 'm') AND false
+          ORDER BY 3;
+         GET DIAGNOSTICS n_rows = ROW_COUNT;
+         rows_out := rows_out + n_rows;

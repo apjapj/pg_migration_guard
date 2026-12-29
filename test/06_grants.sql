@@ -27,11 +27,20 @@ GRANT EXECUTE ON FUNCTION
     migration_guard_conflicts(text),
     migration_guard_advice(text),
     migration_guard_script(text),
-    migration_guard_script_text(text)
+    migration_guard_script_text(text),
+    migration_guard_dependents(text),
+    migration_guard(text, text),
+    migration_guard_text(text, text),
+    migration_guard_command(text, text),
+    migration_guard_conflicts(text, text),
+    migration_guard_advice(text, text),
+    migration_guard_script(text, text),
+    migration_guard_script_text(text, text),
+    migration_guard_dependents(text, text)
 TO mg_reader_no_stats, mg_reader_stats;
 GRANT pg_read_all_stats TO mg_reader_stats;
 
-SELECT plan(14);
+SELECT plan(15);
 
 SET LOCAL ROLE mg_reader_no_stats;
 SELECT is(
@@ -58,6 +67,11 @@ SELECT is(
     (SELECT certainty FROM migration_guard_advice('CREATE INDEX mg_grant_idx ON migration_guard_forms (form)')),
     'measured',
     'without pg_read_all_stats the advice reader is available'
+);
+SELECT is(
+    (SELECT effect FROM migration_guard_dependents('CREATE INDEX mg_grant_idx ON migration_guard_forms (form)')),
+    'not checked',
+    'without pg_read_all_stats the dependents reader is available'
 );
 SELECT is(
     (SELECT form FROM migration_guard_script('CREATE INDEX mg_grant_idx ON migration_guard_forms (form)')),
@@ -126,7 +140,16 @@ REVOKE ALL ON FUNCTION
     migration_guard_conflicts(text),
     migration_guard_advice(text),
     migration_guard_script(text),
-    migration_guard_script_text(text)
+    migration_guard_script_text(text),
+    migration_guard_dependents(text),
+    migration_guard(text, text),
+    migration_guard_text(text, text),
+    migration_guard_command(text, text),
+    migration_guard_conflicts(text, text),
+    migration_guard_advice(text, text),
+    migration_guard_script(text, text),
+    migration_guard_script_text(text, text),
+    migration_guard_dependents(text, text)
 FROM mg_reader_no_stats, mg_reader_stats;
 REVOKE ALL ON migration_guard_forms, migration_guard_standby FROM mg_reader_no_stats, mg_reader_stats;
 REVOKE pg_read_all_stats FROM mg_reader_stats;

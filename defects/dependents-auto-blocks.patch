@@ -1,0 +1,11 @@
+--- a/pg_migration_guard--0.2.0.sql
++++ b/pg_migration_guard--0.2.0.sql
+@@ -3296,7 +3296,7 @@
+                        AND (SELECT c.reltype FROM pg_class c WHERE c.oid = n_obj[j]) = n_obj[i];
+                 ELSE
+                     SELECT CASE
+-                               WHEN bool_or(d.deptype IN ('a', 'i')) THEN 'with'
++                               WHEN bool_or(d.deptype = 'i') THEN 'with'
+                                WHEN bool_or(d.deptype = 'n') THEN 'blocks'
+                                ELSE 'cascade'
+                            END

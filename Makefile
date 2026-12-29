@@ -1,5 +1,5 @@
 EXTENSION = pg_migration_guard
-DATA      = pg_migration_guard--0.1.0.sql
+DATA      = pg_migration_guard--0.1.0.sql pg_migration_guard--0.1.0--0.2.0.sql pg_migration_guard--0.2.0.sql
 PGFILEDESC = "pg_migration_guard - will this change lock production?"
 
 PG_CONFIG = pg_config

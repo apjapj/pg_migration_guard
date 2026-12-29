@@ -1,5 +1,5 @@
---- a/pg_migration_guard--0.1.0.sql
-+++ b/pg_migration_guard--0.1.0.sql
+--- a/pg_migration_guard--0.2.0.sql
++++ b/pg_migration_guard--0.2.0.sql
 @@ -946,7 +946,7 @@
  
      -- A single statement with several top-level ALTER TABLE actions is not classified. Refusing

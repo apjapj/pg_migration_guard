@@ -4,14 +4,14 @@ CREATE EXTENSION IF NOT EXISTS pgtap;
 
 BEGIN;
 
-SELECT plan(16);
+SELECT plan(17);
 
 SELECT has_extension('pg_migration_guard');
 
 SELECT is(
     (SELECT extversion FROM pg_extension WHERE extname = 'pg_migration_guard'),
-    '0.1.0',
-    'the skeleton reports version 0.1.0'
+    '0.2.0',
+    'the extension reports version 0.2.0'
 );
 
 SELECT ok(
@@ -43,6 +43,11 @@ SELECT ok(
 SELECT ok(
     to_regprocedure('public.migration_guard_advice(text)') IS NOT NULL,
     'the advice reader exists'
+);
+
+SELECT ok(
+    to_regprocedure('public.migration_guard_dependents(text)') IS NOT NULL,
+    'the dependents reader exists'
 );
 SELECT ok(
     to_regprocedure('public.migration_guard_script(text)') IS NOT NULL

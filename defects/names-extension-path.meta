@@ -1,0 +1,6 @@
+id=names-extension-path
+class=logic
+found=2026-12-28 release audit MG-5 (PostgreSQL 16, re-measured on 14 and 19)
+fixed=0.2.0
+test=test/31_search_path_plants.sql
+detail=The readers resolved the statement's unqualified relation and type names in the extension's schema, not with the caller's search_path. With the same table name in two schemas on the caller's path, the dependents reader read the other table and answered "none found" for a DROP COLUMN that PostgreSQL then refused because of a view. The patch resolves the dependents target in the extension's schema again; the caller-path test must fail.
