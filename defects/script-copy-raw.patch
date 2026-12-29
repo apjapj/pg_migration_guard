@@ -1,0 +1,11 @@
+--- a/pg_migration_guard--0.2.0.sql
++++ b/pg_migration_guard--0.2.0.sql
+@@ -2112,7 +2112,7 @@
+             ELSIF ch = ';' THEN
+                 seg := btrim(substr(v, start_at, i - start_at));
+                 norm_seg := @extschema@.migration_guard_normalise(seg);
+-                IF norm_seg ~* '^COPY[[:space:]]+[^;]*FROM[[:space:]]+STDIN' THEN
++                IF norm_seg ~* 'COPY[[:space:]]+[^;]*FROM[[:space:]]+STDIN' THEN
+                     RETURN QUERY SELECT 1, NULL::text,
+                         'COPY FROM STDIN carries line-oriented data and is not split';
+                     RETURN;

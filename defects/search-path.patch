@@ -1,0 +1,10 @@
+--- a/pg_migration_guard--0.2.0.sql
++++ b/pg_migration_guard--0.2.0.sql
+@@ -892,7 +892,6 @@
+ RETURNS TABLE (blocker_count integer, blocking_sessions integer[], would_wait boolean)
+ LANGUAGE sql
+ STABLE
+-SET search_path = pg_catalog, pg_temp
+ AS $fn$
+     SELECT count(DISTINCT l.pid)::integer,
+            coalesce(array_agg(DISTINCT l.pid) FILTER (WHERE l.pid IS NOT NULL),

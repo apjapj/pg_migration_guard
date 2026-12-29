@@ -1,0 +1,11 @@
+--- a/pg_migration_guard--0.2.0.sql
++++ b/pg_migration_guard--0.2.0.sql
+@@ -141,7 +141,7 @@
+      true, true, 'no', 'depends',
+      'a matching CHECK NOT VALID then VALIDATE may reduce the attach scan; the locks remain', 'test/21_partition_maintenance.sql'),
+     ('attach-partition-default', '[14,20)', 'SHARE UPDATE EXCLUSIVE',
+-     true, true, 'no', 'no',
++     true, true, 'no', 'yes',
+      'none: the default partition attach locks both relations', 'test/25_form_variants.sql'),
+     ('detach-partition', '[14,20)', 'ACCESS EXCLUSIVE',
+      true, true, 'no', 'no',

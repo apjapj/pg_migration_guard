@@ -1,0 +1,11 @@
+--- a/pg_migration_guard--0.2.0.sql
++++ b/pg_migration_guard--0.2.0.sql
+@@ -1794,7 +1794,7 @@
+                 RETURN;
+             END IF;
+             PERFORM pg_catalog.set_config('search_path', coalesce(caller_path, ''), true);
+-            secondary_rel := pg_catalog.to_regclass(ref_match[1]);
++            secondary_rel := NULL;
+             PERFORM pg_catalog.set_config('search_path', 'pg_catalog, pg_temp', true);
+             IF secondary_rel IS NULL THEN
+                 RETURN QUERY

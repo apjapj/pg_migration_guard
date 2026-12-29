@@ -1,0 +1,7 @@
+# A test stand-in for pg_lock_tree, installed by ci/repo-hooks.sh only where no real pg_lock_tree
+# is present. It is never part of a release. It carries the two functions pg_migration_guard reads,
+# with pg_lock_tree 1.6.0's column lists, so the sibling expansion runs in CI.
+comment = 'test stand-in for pg_lock_tree (pg_migration_guard CI only)'
+default_version = '1.3.0'
+relocatable = false
+schema = public

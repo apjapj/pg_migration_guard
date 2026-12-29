@@ -1,0 +1,11 @@
+--- a/pg_migration_guard--0.2.0.sql
++++ b/pg_migration_guard--0.2.0.sql
+@@ -1425,7 +1425,7 @@
+             END IF;
+             SELECT indrelid INTO table_oid FROM pg_index WHERE indexrelid = index_oid;
+             rel := index_oid;
+-            secondary_rel := table_oid;
++            secondary_rel := NULL;
+             form_name := CASE
+                 WHEN match[1] IS NOT NULL AND upper(match[1]) = 'VERBOSE' THEN 'reindex-verbose-index'
+                 WHEN v ~* 'CONCURRENTLY' THEN 'reindex-index-concurrently'
