@@ -1,0 +1,11 @@
+--- a/pg_migration_guard--0.2.0.sql
++++ b/pg_migration_guard--0.2.0.sql
+@@ -3215,7 +3215,7 @@
+               FROM pg_depend d
+               JOIN unnest(n_cls, n_obj, n_sub, n_depth) AS f(c, o, s, dp)
+                 ON f.dp = cur AND d.refclassid = f.c AND d.refobjid = f.o
+-               AND (f.s = 0 OR d.refobjsubid = f.s)
++               AND (f.s = 0 OR d.refobjsubid IN (0, f.s))
+               LEFT JOIN pg_rewrite rw
+                 ON d.classid = 'pg_rewrite'::regclass AND rw.oid = d.objid AND rw.rulename = '_RETURN'
+               LEFT JOIN pg_attrdef ad

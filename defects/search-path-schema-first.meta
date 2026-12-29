@@ -1,0 +1,6 @@
+id=search-path-schema-first
+class=security
+found=2026-12-28 release audit FAM-2 (PostgreSQL 14 and 19)
+fixed=0.2.0
+test=test/31_search_path_plants.sql
+detail=The readers listed the extension's schema ahead of pg_catalog in their search_path. In a schema where ordinary roles can create objects (public before PostgreSQL 15), a function, operator or view created there under a catalog name ran inside the reader with the caller's rights. The patch puts the extension's schema first again on migration_guard(); the planted-objects test must fail.

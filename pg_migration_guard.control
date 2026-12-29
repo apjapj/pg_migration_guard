@@ -1,5 +1,5 @@
 # pg_migration_guard extension
 comment = 'Will this change lock production?'
-default_version = '0.1.0'
+default_version = '0.2.0'
 relocatable = false
 trusted = false

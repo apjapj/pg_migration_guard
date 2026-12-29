@@ -1,0 +1,11 @@
+--- a/pg_migration_guard--0.2.0.sql
++++ b/pg_migration_guard--0.2.0.sql
+@@ -3361,7 +3361,7 @@
+                CASE
+                    WHEN NOT is_drop THEN
+                        CASE
+-                           WHEN node.rc = 'pg_rewrite'::regclass THEN 'blocks'
++                           WHEN node.rc = 'pg_rewrite'::regclass THEN 'rebuilt'
+                            WHEN node.rc = 'pg_proc'::regclass THEN 'blocks'
+                            WHEN node.rc = 'pg_trigger'::regclass THEN 'blocks'
+                            WHEN node.rc = 'pg_policy'::regclass THEN 'blocks'

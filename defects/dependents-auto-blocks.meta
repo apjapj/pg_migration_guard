@@ -1,0 +1,6 @@
+id=dependents-auto-blocks
+class=logic
+found=2026-12-28 migration_guard_dependents() design check against PostgreSQL's DROP rule
+fixed=0.2.0
+test=test/30_dependents.sql
+detail=An automatic dependency (an index, CHECK or statistics object on the dropped column, a sequence owned by it) goes silently with the DROP; only an object with nothing but normal dependencies blocks. The patch counts automatic dependencies as normal ones, so the two-column index and the CHECK are reported as blockers; the measured comparison with the real DROP COLUMN must fail.

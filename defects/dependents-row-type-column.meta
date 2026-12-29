@@ -1,0 +1,6 @@
+id=dependents-row-type-column
+class=logic
+found=2026-12-28 release audit MG-1 (PostgreSQL 14.25 and 19.0)
+fixed=0.2.0
+test=test/30_dependents.sql
+detail=ALTER COLUMN TYPE is refused while a column of a table stores the altered table's row type ("cannot alter table ... because column ... uses its row type"), directly, as an array or through a domain. pg_depend records that on the row type, not on the column, so the column walk missed it and the function answered that nothing blocks. The patch drops those rows; the row-type blockers test must fail.

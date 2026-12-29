@@ -1,0 +1,6 @@
+id=dependents-view-rebuilt
+class=logic
+found=2026-12-28 ALTER COLUMN TYPE measurement, PostgreSQL 14 to 19
+fixed=0.2.0
+test=test/30_dependents.sql
+detail=ALTER COLUMN TYPE refuses a column that a view or rule reads ("cannot alter type of a column used by a view or rule"); it is not rebuilt like an index. The patch reports views as rebuilt; the blockers test must fail.
