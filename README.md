@@ -2,6 +2,8 @@
 
 **Will this change lock production?**
 
+![Terminal output of pg_migration_guard on PostgreSQL 18: ALTER TABLE orders ADD UNIQUE (email) needs ACCESS EXCLUSIVE, blocks reads and writes and would wait behind two idle-in-transaction sessions; the safer CREATE UNIQUE INDEX CONCURRENTLY sequence is printed.](https://github.com/apjapj/pg_incident_watch/raw/main/images/pg_migration_guard.png)
+
 Part of the pg_incident_watch family. Pure SQL, PostgreSQL 14 and later. Status: **0.2.0** (0.1.0
 was the first public release).
 
